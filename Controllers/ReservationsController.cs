@@ -92,6 +92,42 @@ namespace firstASP.Controllers
             return View();
         }
 
+        // Get available starting hours for the selected date and duration
+        [HttpGet]
+        public async Task<IActionResult> GetAvailableStartHours(
+            DateTime date,
+            int hours = 1)
+        {
+            if (hours < 1 || hours > 4)
+            {
+                return BadRequest("Select between 1 and 4 hours.");
+            }
+
+            if (date.Date < DateTime.Today)
+            {
+                return Json(new int[0]);
+            }
+
+            var bookedReservations = await _context.Reservation
+                .Where(r => r.ReservationDate.Date == date.Date)
+                .Select(r => new
+                {
+                    r.StartHour,
+                    r.Hours
+                })
+                .ToListAsync();
+
+            var availableHours = Enumerable
+                .Range(6, 17 - hours)
+                .Where(startHour =>
+                    !bookedReservations.Any(r =>
+                        startHour < r.StartHour + r.Hours &&
+                        r.StartHour < startHour + hours))
+                .ToList();
+
+            return Json(availableHours);
+        }
+
         // Create reservation and immediately start Maya checkout
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -456,11 +492,33 @@ namespace firstASP.Controllers
         // Validate reservation schedule
         private void CheckBooking(Reservation reservation)
         {
+            if (reservation.Hours < 1 || reservation.Hours > 4)
+            {
+                ModelState.AddModelError(
+                    "Hours",
+                    "Reservations must be between 1 and 4 hours.");
+            }
+
+            if (reservation.StartHour < 6 ||
+                reservation.StartHour > 21)
+            {
+                ModelState.AddModelError(
+                    "StartHour",
+                    "Please select a valid starting hour.");
+            }
+
             if (reservation.StartHour + reservation.Hours > 22)
             {
                 ModelState.AddModelError(
                     "Hours",
                     "The court closes at 10 PM.");
+            }
+
+            if (reservation.ReservationDate.Date < DateTime.Today)
+            {
+                ModelState.AddModelError(
+                    "ReservationDate",
+                    "You cannot reserve a past date.");
             }
 
             bool overlap = _context.Reservation.Any(r =>
