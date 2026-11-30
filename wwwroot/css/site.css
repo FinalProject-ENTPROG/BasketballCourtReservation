@@ -1,0 +1,113 @@
+
+/* General Design */
+html {
+    font-size: 14px;
+    min-height: 100%;
+    position: relative;
+}
+
+body {
+    margin-bottom: 60px;
+    background-color: #f4f6f9;
+    font-family: Arial, sans-serif;
+    color: #263238;
+}
+
+/* Navigation Bar */
+.navbar {
+    background-color: #102a43 !important;
+    padding: 15px;
+}
+
+.navbar-brand {
+    color: #ff9800 !important;
+    font-size: 22px;
+}
+
+.nav-link {
+    color: white !important;
+    font-weight: 500;
+    margin-left: 10px;
+}
+
+.nav-link:hover {
+    color: #ff9800 !important;
+}
+
+/* Page Headings */
+h1, h2, h3 {
+    color: #102a43;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+/* Main Content */
+.container main {
+    background-color: white;
+    padding: 30px;
+    margin-top: 25px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
+}
+
+/* Buttons */
+.btn-primary {
+    background-color: #ff9800;
+    border-color: #ff9800;
+    color: #102a43;
+    font-weight: bold;
+}
+
+.btn-primary:hover {
+    background-color: #e68900;
+    border-color: #e68900;
+    color: white;
+}
+
+.btn-secondary {
+    background-color: #607d8b;
+    border-color: #607d8b;
+}
+
+/* Tables */
+.table {
+    margin-top: 20px;
+    background-color: white;
+}
+
+.table thead {
+    background-color: #102a43;
+    color: white;
+}
+
+.table th,
+.table td {
+    padding: 12px;
+    vertical-align: middle;
+}
+
+/* Forms */
+.form-control,
+.form-select {
+    border-radius: 6px;
+    padding: 10px;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #ff9800;
+    box-shadow: 0 0 5px rgba(255, 152, 0, 0.3);
+}
+
+/* Validation Messages */
+.text-danger {
+    font-size: 13px;
+}
+
+/* Footer */
+footer {
+    background-color: #102a43;
+    color: white !important;
+    padding: 15px 0;
+    text-align: center;
+}

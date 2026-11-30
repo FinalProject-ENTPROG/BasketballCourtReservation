@@ -1,0 +1,70 @@
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+        <h1>Admin Dashboard</h1>
+        <p class="text-muted">
+            Welcome to San Juan Gym Basketball Court Reservation System.
+        </p>
+    </div>
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="text-muted">Customer Management</h5>
+                    <h3>Customers</h3>
+                    <p>Register and manage customer information.</p>
+                    <a asp-controller="Customers"
+                       asp-action="Index"
+                       class="btn btn-primary">
+                        Manage Customers
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="text-muted">Reservation Management</h5>
+                    <h3>Reservations</h3>
+                    <p>View, edit, and manage court reservations.</p>
+                    <a asp-controller="Reservations"
+                       asp-action="Index"
+                       class="btn btn-primary">
+                        Manage Reservations
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h5 class="text-muted">Account</h5>
+                    <h3>Admin Profile</h3>
+                    <p>You are logged in as an administrator.</p>
+                    <span class="badge bg-success">Administrator</span>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+            <h4>Welcome, Administrator!</h4>
+            <p>
+                Use this dashboard to manage customers and basketball
+                court reservations at San Juan Gym, Taytay.
+            </p>
+        </div>
+    </div>
+
+</div>

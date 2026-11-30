@@ -1,0 +1,43 @@
+
+@model IEnumerable<firstASP.Models.Customer>
+
+@{
+    ViewData["Title"] = "Customers";
+}
+
+<h1>San Juan Gym - Customers</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        Register New Customer
+    </a>
+</p>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Full Name</th>
+            <th>Email</th>
+            <th>Phone Number</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var customer in Model)
+        {
+            <tr>
+                <td>@customer.Name</td>
+                <td>@customer.Email</td>
+                <td>@customer.Phone</td>
+                <td>
+                    <a asp-action="Edit"
+                       asp-route-id="@customer.Id">Edit</a> |
+                    <a asp-action="Details"
+                       asp-route-id="@customer.Id">Details</a> |
+                    <a asp-action="Delete"
+                       asp-route-id="@customer.Id">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

@@ -1,0 +1,60 @@
+
+@model IEnumerable<firstASP.Models.Reservation>
+
+@{
+    ViewData["Title"] = "Court Reservations";
+}
+
+<h1>San Juan Gym - Court Reservations</h1>
+
+<p>
+    <a asp-action="Create" class="btn btn-primary">
+        Make a Reservation
+    </a>
+</p>
+
+<form asp-action="Index" method="get" class="mb-3">
+    <input type="text"
+           name="searchString"
+           value="@ViewData["searchString"]"
+           placeholder="Search customer name..."
+           class="form-control" />
+
+    <button type="submit" class="btn btn-secondary mt-2">
+        Search
+    </button>
+
+    <a asp-action="Index" class="btn btn-outline-secondary mt-2">
+        Clear
+    </a>
+</form>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Customer</th>
+            <th>Date</th>
+            <th>Start Hour</th>
+            <th>Hours</th>
+            <th>Total Price</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Customer?.Name</td>
+                <td>@item.ReservationDate.ToString("MMM dd, yyyy")</td>
+                <td>@item.StartHour:00</td>
+                <td>@item.Hours</td>
+                <td>₱@((item.PricePerHour * item.Hours).ToString("N2"))</td>
+                <td>
+                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
+                    <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
+                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

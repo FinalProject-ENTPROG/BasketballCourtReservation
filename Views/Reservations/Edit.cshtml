@@ -1,0 +1,89 @@
+
+@model firstASP.Models.Reservation
+
+@{
+    ViewData["Title"] = "Edit Reservation";
+}
+
+<h1>Edit Reservation</h1>
+<p>San Juan Gym - Basketball Court, Taytay</p>
+
+<hr />
+
+<div class="row">
+    <div class="col-md-5">
+        <form asp-action="Edit" method="post">
+
+            <input type="hidden" asp-for="Id" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <div class="form-group mb-3">
+                <label asp-for="CustomerId">Customer</label>
+                <select asp-for="CustomerId"
+                        class="form-control"
+                        asp-items="ViewBag.CustomerId">
+                </select>
+                <span asp-validation-for="CustomerId"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="ReservationDate">
+                    Reservation Date
+                </label>
+                <input asp-for="ReservationDate"
+                       type="date"
+                       class="form-control" />
+                <span asp-validation-for="ReservationDate"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="StartHour">
+                    Starting Hour
+                </label>
+                <select asp-for="StartHour" class="form-control">
+                    @for (int hour = 6; hour <= 21; hour++)
+                    {
+                        <option value="@hour">
+                            @(DateTime.Today.AddHours(hour).ToString("hh:mm tt"))
+                        </option>
+                    }
+                </select>
+                <span asp-validation-for="StartHour"
+                      class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Hours">
+                    Number of Hours
+                </label>
+                <select asp-for="Hours" class="form-control">
+                    <option value="1">1 Hour</option>
+                    <option value="2">2 Hours</option>
+                    <option value="3">3 Hours</option>
+                    <option value="4">4 Hours</option>
+                </select>
+                <span asp-validation-for="Hours"
+                      class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">
+                Save Changes
+            </button>
+
+            <a asp-action="Index" class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

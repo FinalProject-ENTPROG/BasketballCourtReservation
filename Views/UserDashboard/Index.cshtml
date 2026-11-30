@@ -1,0 +1,86 @@
+
+@{
+    ViewData["Title"] = "User Dashboard";
+}
+
+<div class="container-fluid">
+
+    <div class="p-4 mb-4 rounded-3"
+         style="background-color: #102a43; color: white;">
+
+        <h1 style="color: #ff9800;">
+            Welcome to San Juan Gym!
+        </h1>
+
+        <p class="mb-0">
+            Basketball Court Reservation System - Taytay
+        </p>
+
+        <p class="mt-3">
+            Book your basketball court and manage your reservations
+            easily.
+        </p>
+
+        <a asp-controller="Reservations"
+           asp-action="Create"
+           class="btn btn-warning fw-bold mt-2">
+            Make a Reservation
+        </a>
+
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <h4>My Reservations</h4>
+
+                    <p class="text-muted">
+                        View your basketball court booking information.
+                    </p>
+
+                    <a asp-controller="Reservations"
+                       asp-action="Index"
+                       class="btn btn-primary">
+                        View Reservations
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-body">
+                    <h4>Book a Court</h4>
+
+                    <p class="text-muted">
+                        Choose your preferred date and time for your
+                        basketball court reservation.
+                    </p>
+
+                    <a asp-controller="Reservations"
+                       asp-action="Create"
+                       class="btn btn-primary">
+                        Book Now
+                    </a>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="card shadow-sm border-0 mt-4">
+        <div class="card-body">
+            <h4>Reservation Information</h4>
+
+            <ul>
+                <li>Operating hours: 6:00 AM - 10:00 PM</li>
+                <li>Booking duration: 1 to 4 hours</li>
+                <li>Rate: ₱300 per hour</li>
+                <li>Please check your reservation details before submitting.</li>
+            </ul>
+        </div>
+    </div>
+
+</div>
