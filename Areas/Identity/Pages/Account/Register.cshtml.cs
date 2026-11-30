@@ -4,6 +4,8 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
+using firstASP.Data;
+using firstASP.Models;
 
 namespace firstASP.Areas.Identity.Pages.Account
 {
@@ -12,15 +14,18 @@ namespace firstASP.Areas.Identity.Pages.Account
         private readonly UserManager<IdentityUser> _userManager;
         private readonly SignInManager<IdentityUser> _signInManager;
         private readonly ILogger<RegisterModel> _logger;
+        private readonly ApplicationDbContext _context;
 
         public RegisterModel(
             UserManager<IdentityUser> userManager,
             SignInManager<IdentityUser> signInManager,
-            ILogger<RegisterModel> logger)
+            ILogger<RegisterModel> logger,
+            ApplicationDbContext context)
         {
             _userManager = userManager;
             _signInManager = signInManager;
             _logger = logger;
+            _context = context;
         }
 
         [BindProperty]
@@ -33,6 +38,16 @@ namespace firstASP.Areas.Identity.Pages.Account
 
         public class InputModel
         {
+            [Required]
+            [StringLength(100, MinimumLength = 2)]
+            [Display(Name = "Full Name")]
+            public string FullName { get; set; } = "";
+
+            [Required]
+            [Phone]
+            [Display(Name = "Phone Number")]
+            public string Phone { get; set; } = "";
+
             [Required]
             [EmailAddress]
             [Display(Name = "Email")]
@@ -85,42 +100,69 @@ namespace firstASP.Areas.Identity.Pages.Account
             var result = await _userManager.CreateAsync(
                 user, Input.Password);
 
-            if (result.Succeeded)
+            if (!result.Succeeded)
             {
-                // Automatically assign the User role.
-                var roleResult = await _userManager.AddToRoleAsync(
-                    user, "User");
-
-                if (!roleResult.Succeeded)
+                foreach (var error in result.Errors)
                 {
-                    await _userManager.DeleteAsync(user);
-
-                    foreach (var error in roleResult.Errors)
-                    {
-                        ModelState.AddModelError(
-                            string.Empty, error.Description);
-                    }
-
-                    return Page();
+                    ModelState.AddModelError(
+                        string.Empty, error.Description);
                 }
 
-                _logger.LogInformation(
-                    "A new user account was created.");
-
-                await _signInManager.SignInAsync(
-                    user, isPersistent: false);
-
-                return LocalRedirect(
-                    Url.Content("~/"));
+                return Page();
             }
 
-            foreach (var error in result.Errors)
+            // Assign the User role.
+            var roleResult = await _userManager.AddToRoleAsync(
+                user, "User");
+
+            if (!roleResult.Succeeded)
             {
-                ModelState.AddModelError(
-                    string.Empty, error.Description);
+                await _userManager.DeleteAsync(user);
+
+                foreach (var error in roleResult.Errors)
+                {
+                    ModelState.AddModelError(
+                        string.Empty, error.Description);
+                }
+
+                return Page();
             }
 
-            return Page();
+            // Create the matching Customer record.
+            var customer = new Customer
+            {
+                Name = Input.FullName,
+                Email = Input.Email,
+                Phone = Input.Phone
+            };
+
+            try
+            {
+                _context.Customer.Add(customer);
+                await _context.SaveChangesAsync();
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex,
+                    "Could not create the customer record.");
+
+                await _userManager.DeleteAsync(user);
+
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Registration failed while saving customer information. Please try again.");
+
+                return Page();
+            }
+
+            _logger.LogInformation(
+                "A new user account and customer record were created.");
+
+            await _signInManager.SignInAsync(
+                user, isPersistent: false);
+
+            return LocalRedirect(
+                Url.Content("~/"));
         }
     }
 }

@@ -1,48 +1,110 @@
+
 @model firstASP.Models.Reservation
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Reservation Details";
+    bool isAdmin = User.IsInRole("Admin");
+    decimal totalAmount = Model.PricePerHour * Model.Hours;
 }
 
-<h1>Details</h1>
+<h1>Reservation Details</h1>
+
+<div class="card shadow-sm p-4 mb-4" style="max-width: 650px;">
+
+    <h4>San Juan Gym, Taytay</h4>
+    <hr />
+
+    <dl class="row">
+
+        <dt class="col-sm-5">Customer</dt>
+        <dd class="col-sm-7">
+            @Model.Customer?.Name
+        </dd>
+
+        <dt class="col-sm-5">Reservation Date</dt>
+        <dd class="col-sm-7">
+            @Model.ReservationDate.ToString("MMMM dd, yyyy")
+        </dd>
+
+        <dt class="col-sm-5">Starting Time</dt>
+        <dd class="col-sm-7">
+            @DateTime.Today.AddHours(Model.StartHour).ToString("hh:mm tt")
+        </dd>
+
+        <dt class="col-sm-5">Duration</dt>
+        <dd class="col-sm-7">
+            @Model.Hours hour(s)
+        </dd>
+
+        <dt class="col-sm-5">Price per Hour</dt>
+        <dd class="col-sm-7">
+            ₱@Model.PricePerHour.ToString("N2")
+        </dd>
+
+        <dt class="col-sm-5"><strong>Total Amount</strong></dt>
+        <dd class="col-sm-7">
+            <strong>₱@totalAmount.ToString("N2")</strong>
+        </dd>
+
+        <dt class="col-sm-5">Payment Status</dt>
+        <dd class="col-sm-7">
+            @if (Model.PaymentStatus == "Paid")
+            {
+                <span class="badge bg-success">Paid</span>
+            }
+            else
+            {
+                <span class="badge bg-warning text-dark">Unpaid</span>
+            }
+        </dd>
+
+    </dl>
+
+    @if (TempData["PaymentMessage"] != null)
+    {
+        <div class="alert alert-info">
+            @TempData["PaymentMessage"]
+        </div>
+    }
+
+    @if (!isAdmin && Model.PaymentStatus != "Paid")
+    {
+        <hr />
+
+        <h5>Payment</h5>
+        <p>Pay securely through Maya Sandbox.</p>
+
+        <form asp-action="Pay"
+              asp-route-id="@Model.Id"
+              method="post">
+
+            <button type="submit" class="btn btn-primary">
+                Pay with Maya - ₱@totalAmount.ToString("N2")
+            </button>
+        </form>
+    }
+
+    @if (Model.PaymentStatus == "Paid")
+    {
+        <div class="alert alert-success mt-3">
+            Your reservation payment has been confirmed.
+        </div>
+    }
+
+</div>
 
 <div>
-    <h4>Reservation</h4>
-    <hr />
-    <dl class="row">
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Customer)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Customer.Name)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.ReservationDate)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.ReservationDate)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.StartHour)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.StartHour)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.Hours)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.Hours)
-        </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.PricePerHour)
-        </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.PricePerHour)
-        </dd>
-    </dl>
-</div>
-<div>
-    <a asp-action="Edit" asp-route-id="@Model?.Id">Edit</a> |
-    <a asp-action="Index">Back to List</a>
+    @if (isAdmin)
+    {
+        <a asp-action="Edit"
+           asp-route-id="@Model.Id"
+           class="btn btn-warning">
+            Edit Reservation
+        </a>
+    }
+
+    <a asp-action="Index"
+       class="btn btn-secondary">
+        Back to Reservations
+    </a>
 </div>

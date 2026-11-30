@@ -1,5 +1,7 @@
+
 using System.ComponentModel.DataAnnotations;
 using firstASP.Validation;
+
 namespace firstASP.Models;
 
 public class Reservation
@@ -8,6 +10,7 @@ public class Reservation
 
     [Display(Name = "Customer")]
     public int CustomerId { get; set; }
+
     public Customer? Customer { get; set; }
 
     [DataType(DataType.Date)]
@@ -24,4 +27,14 @@ public class Reservation
 
     [Display(Name = "Price per Hour")]
     public decimal PricePerHour { get; set; } = 300;
+
+    // User account ownership
+    public string? UserId { get; set; }
+
+    // Payment information
+    [StringLength(30)]
+    public string PaymentStatus { get; set; } = "Unpaid";
+
+    [StringLength(100)]
+    public string? PaymentReference { get; set; }
 }

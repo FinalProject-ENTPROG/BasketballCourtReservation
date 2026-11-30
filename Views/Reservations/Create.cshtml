@@ -1,8 +1,11 @@
 
 @model firstASP.Models.Reservation
 
+@using Microsoft.AspNetCore.Identity
+
 @{
     ViewData["Title"] = "Reserve Basketball Court";
+    bool isAdmin = User.IsInRole("Admin");
 }
 
 <h1>Reserve Basketball Court</h1>
@@ -20,16 +23,19 @@
             <div asp-validation-summary="ModelOnly"
                  class="text-danger"></div>
 
-            <div class="form-group mb-3">
-                <label asp-for="CustomerId">Customer</label>
-                <select asp-for="CustomerId"
-                        class="form-control"
-                        asp-items="ViewBag.CustomerId">
-                    <option value="">-- Select Customer --</option>
-                </select>
-                <span asp-validation-for="CustomerId"
-                      class="text-danger"></span>
-            </div>
+            @if (isAdmin)
+            {
+                <div class="form-group mb-3">
+                    <label asp-for="CustomerId">Customer</label>
+                    <select asp-for="CustomerId"
+                            class="form-control"
+                            asp-items="ViewBag.CustomerId">
+                        <option value="">-- Select Customer --</option>
+                    </select>
+                    <span asp-validation-for="CustomerId"
+                          class="text-danger"></span>
+                </div>
+            }
 
             <div class="form-group mb-3">
                 <label asp-for="ReservationDate">
@@ -60,9 +66,7 @@
             </div>
 
             <div class="form-group mb-3">
-                <label asp-for="Hours">
-                    Number of Hours
-                </label>
+                <label asp-for="Hours">Number of Hours</label>
                 <select asp-for="Hours" class="form-control">
                     <option value="1">1 Hour - ₱300</option>
                     <option value="2">2 Hours - ₱600</option>
@@ -86,7 +90,5 @@
 </div>
 
 @section Scripts {
-    @{
-        await Html.RenderPartialAsync("_ValidationScriptsPartial");
-    }
+    <partial name="_ValidationScriptsPartial" />
 }

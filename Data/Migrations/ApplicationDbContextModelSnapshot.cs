@@ -248,6 +248,15 @@ namespace firstASP.Data.Migrations
                     b.Property<int>("Hours")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("PaymentReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PaymentStatus")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
                     b.Property<decimal>("PricePerHour")
                         .HasColumnType("TEXT");
 
@@ -256,6 +265,9 @@ namespace firstASP.Data.Migrations
 
                     b.Property<int>("StartHour")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("UserId")
+                        .HasColumnType("TEXT");
 
                     b.HasKey("Id");
 

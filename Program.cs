@@ -4,6 +4,11 @@ using Microsoft.EntityFrameworkCore;
 using firstASP.Data;
 
 var builder = WebApplication.CreateBuilder(args);
+builder.Configuration["Maya:PublicKey"] =
+    Environment.GetEnvironmentVariable("MAYA_PUBLIC_KEY");
+
+builder.Configuration["Maya:SecretKey"] =
+    Environment.GetEnvironmentVariable("MAYA_SECRET_KEY");
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
     ?? throw new InvalidOperationException(
@@ -22,6 +27,7 @@ builder.Services.AddDefaultIdentity<IdentityUser>(options =>
 .AddEntityFrameworkStores<ApplicationDbContext>();
 
 builder.Services.AddControllersWithViews();
+builder.Services.AddHttpClient<firstASP.Services.MayaCheckoutService>();
 
 var app = builder.Build();
 
