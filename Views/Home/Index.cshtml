@@ -1,8 +1,192 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿ 
+@{
+    ViewData["Title"] = "Home";
+    bool isAdmin = User.IsInRole("Admin");
+    bool isLoggedIn = User.Identity?.IsAuthenticated == true;
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<div class="container py-5">
+
+    <div class="rounded-4 p-4 p-md-5 text-white shadow"
+         style="background: linear-gradient(120deg, #202020, #414141);">
+
+        <div class="row align-items-center">
+            <div class="col-lg-8 py-3">
+                <span class="badge bg-warning text-dark mb-3">
+                    SAN JUAN GYM
+                </span>
+
+                <h1 class="display-5 fw-bold">
+                    @if (isAdmin)
+                    {
+                        <span>Welcome, Administrator!</span>
+                    }
+                    else if (isLoggedIn)
+                    {
+                        <span>Welcome to San Juan Gym!</span>
+                    }
+                    else
+                    {
+                        <span>Your Game. Your Court.</span>
+                    }
+                </h1>
+
+                <p class="lead mt-3">
+                    @if (isAdmin)
+                    {
+                        <span>Manage court reservations and monitor the basketball court schedule.</span>
+                    }
+                    else
+                    {
+                        <span>Book your basketball court easily and enjoy your game at San Juan Gym, Taytay.</span>
+                    }
+                </p>
+
+                @if (isAdmin)
+                {
+                    <a asp-controller="Reservations"
+                       asp-action="Index"
+                       class="btn btn-warning btn-lg fw-bold mt-3">
+                        Manage Reservations
+                    </a>
+                }
+                else if (isLoggedIn)
+                {
+                    <a asp-controller="Reservations"
+                       asp-action="Create"
+                       class="btn btn-warning btn-lg fw-bold mt-3">
+                        Make a Reservation
+                    </a>
+                }
+                else
+                {
+                    <a asp-area="Identity"
+                       asp-page="/Account/Login"
+                       class="btn btn-warning btn-lg fw-bold mt-3">
+                        Login to Reserve
+                    </a>
+
+                    <a asp-area="Identity"
+                       asp-page="/Account/Register"
+                       class="btn btn-outline-light btn-lg mt-3 ms-2">
+                        Create Account
+                    </a>
+                }
+            </div>
+
+            <div class="col-lg-4 text-center">
+                <div style="font-size: 100px;">🏀</div>
+                <h4 class="fw-bold">SAN JUAN GYM</h4>
+                <p class="text-white-50">Basketball Court Reservation System</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4 mt-3">
+
+        @if (isAdmin)
+        {
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <h4 class="fw-bold">Manage Reservations</h4>
+                        <p class="text-muted">
+                            View, update, and manage customer reservations.
+                        </p>
+                        <a asp-controller="Reservations"
+                           asp-action="Index"
+                           class="btn btn-dark">
+                            Open Reservations
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <h4 class="fw-bold">Court Schedule</h4>
+                        <p class="text-muted">
+                            Review reserved dates and court schedules.
+                        </p>
+                        <a asp-controller="Reservations"
+                           asp-action="Index"
+                           class="btn btn-dark">
+                            View Schedule
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <h4 class="fw-bold">Make a Reservation</h4>
+                        <p class="text-muted">
+                            Choose your preferred date and available time slot.
+                        </p>
+                        @if (isLoggedIn)
+                        {
+                            <a asp-controller="Reservations"
+                               asp-action="Create"
+                               class="btn btn-dark">Book Now</a>
+                        }
+                        else
+                        {
+                            <a asp-area="Identity"
+                               asp-page="/Account/Login"
+                               class="btn btn-dark">Login to Book</a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <h4 class="fw-bold">My Reservations</h4>
+                        <p class="text-muted">
+                            Check your bookings and payment status.
+                        </p>
+                        @if (isLoggedIn)
+                        {
+                            <a asp-controller="Reservations"
+                               asp-action="Index"
+                               class="btn btn-dark">View My Reservations</a>
+                        }
+                        else
+                        {
+                            <a asp-area="Identity"
+                               asp-page="/Account/Login"
+                               class="btn btn-dark">Login to View</a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body p-4">
+                        <h4 class="fw-bold">Court Schedule</h4>
+                        <p class="text-muted">
+                            Check which court time slots are already reserved.
+                        </p>
+                        <a asp-controller="Reservations"
+                           asp-action="Index"
+                           class="btn btn-dark">View Schedule</a>
+                    </div>
+                </div>
+            </div>
+        }
+
+    </div>
+
+    <div class="text-center mt-5">
+        <p class="text-muted mb-0">
+            San Juan Gym · Taytay
+        </p>
+    </div>
+
 </div>
