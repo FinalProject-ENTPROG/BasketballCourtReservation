@@ -3,58 +3,186 @@
 
 @{
     ViewData["Title"] = "Court Reservations";
+    bool isAdmin = User.IsInRole("Admin");
 }
 
-<h1>San Juan Gym - Court Reservations</h1>
+<h1>@(isAdmin ? "Manage Reservations" : "My Reservations")</h1>
 
-<p>
-    <a asp-action="Create" class="btn btn-primary">
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-info">@TempData["Message"]</div>
+}
+
+@if (TempData["PaymentMessage"] != null)
+{
+    <div class="alert alert-info">@TempData["PaymentMessage"]</div>
+}
+
+@if (isAdmin)
+{
+    <a asp-action="PendingEditRequests"
+       class="btn btn-warning mb-3">
+        Review Edit Requests
+    </a>
+
+    <form asp-action="Index" method="get" class="mb-3">
+        <input type="text"
+               name="searchString"
+               value="@ViewData["searchString"]"
+               placeholder="Search customer name"
+               class="form-control mb-2" />
+
+        <button type="submit" class="btn btn-secondary">
+            Search
+        </button>
+    </form>
+}
+else
+{
+    <p>View and manage your own basketball court reservations here.</p>
+
+    <a asp-action="Create" class="btn btn-primary mb-3">
         Make a Reservation
     </a>
-</p>
+}
 
-<form asp-action="Index" method="get" class="mb-3">
-    <input type="text"
-           name="searchString"
-           value="@ViewData["searchString"]"
-           placeholder="Search customer name..."
-           class="form-control" />
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        @(isAdmin
+            ? "There are no reservations yet."
+            : "You don't have any reservations yet.")
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    @if (isAdmin)
+                    {
+                        <th>Customer</th>
+                    }
 
-    <button type="submit" class="btn btn-secondary mt-2">
-        Search
-    </button>
+                    <th>Date</th>
+                    <th>Start Time</th>
+                    <th>Hours</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Edit Request</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
 
-    <a asp-action="Index" class="btn btn-outline-secondary mt-2">
-        Clear
-    </a>
-</form>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    decimal total = item.PricePerHour * item.Hours;
 
-<table class="table table-bordered">
-    <thead>
-        <tr>
-            <th>Customer</th>
-            <th>Date</th>
-            <th>Start Hour</th>
-            <th>Hours</th>
-            <th>Total Price</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr>
-                <td>@item.Customer?.Name</td>
-                <td>@item.ReservationDate.ToString("MMM dd, yyyy")</td>
-                <td>@item.StartHour:00</td>
-                <td>@item.Hours</td>
-                <td>₱@((item.PricePerHour * item.Hours).ToString("N2"))</td>
-                <td>
-                    <a asp-action="Edit" asp-route-id="@item.Id">Edit</a> |
-                    <a asp-action="Details" asp-route-id="@item.Id">Details</a> |
-                    <a asp-action="Delete" asp-route-id="@item.Id">Delete</a>
-                </td>
-            </tr>
-        }
-    </tbody>
-</table>
+                    <tr>
+                        @if (isAdmin)
+                        {
+                            <td>@item.Customer?.Name</td>
+                        }
+
+                        <td>@item.ReservationDate.ToString("MMM dd, yyyy")</td>
+
+                        <td>
+                            @DateTime.Today.AddHours(item.StartHour).ToString("hh:mm tt")
+                        </td>
+
+                        <td>@item.Hours hour(s)</td>
+
+                        <td>₱@total.ToString("N2")</td>
+
+                        <td>
+                            @if (item.PaymentStatus == "Paid")
+                            {
+                                <span class="badge bg-success">Paid</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-warning text-dark">Unpaid</span>
+                            }
+                        </td>
+
+                        <td>
+                            @switch (item.EditRequestStatus)
+                            {
+                                case "Pending":
+                                    <span class="badge bg-warning text-dark">Waiting for Admin</span>
+                                    break;
+
+                                case "AwaitingPayment":
+                                    <span class="badge bg-danger">Additional Payment Required</span>
+                                    break;
+
+                                case "AwaitingRefund":
+                                    <span class="badge bg-info text-dark">Refund Pending</span>
+                                    break;
+
+                                case "Approved":
+                                    <span class="badge bg-success">Approved</span>
+                                    break;
+
+                                case "Rejected":
+                                    <span class="badge bg-secondary">Rejected</span>
+                                    break;
+
+                                default:
+                                    <span>None</span>
+                                    break;
+                            }
+                        </td>
+
+                        <td>
+                            <a asp-action="Details"
+                               asp-route-id="@item.Id"
+                               class="btn btn-info btn-sm mb-1">
+                                Details
+                            </a>
+
+                            @if (!isAdmin)
+                            {
+                                @if (item.EditRequestStatus == "None" ||
+                                     item.EditRequestStatus == "Approved" ||
+                                     item.EditRequestStatus == "Rejected")
+                                {
+                                    <a asp-action="RequestEdit"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-primary btn-sm mb-1">
+                                        Request Edit
+                                    </a>
+                                }
+
+                                @if (item.PaymentStatus != "Paid")
+                                {
+                                    <a asp-action="Delete"
+                                       asp-route-id="@item.Id"
+                                       class="btn btn-danger btn-sm mb-1">
+                                        Delete
+                                    </a>
+                                }
+                            }
+                            else
+                            {
+                                <a asp-action="Edit"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-primary btn-sm mb-1">
+                                    Edit
+                                </a>
+
+                                <a asp-action="Delete"
+                                   asp-route-id="@item.Id"
+                                   class="btn btn-danger btn-sm mb-1">
+                                    Delete
+                                </a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

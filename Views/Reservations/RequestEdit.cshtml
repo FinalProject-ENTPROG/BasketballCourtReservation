@@ -1,0 +1,99 @@
+
+@model firstASP.Models.Reservation
+
+@{
+    ViewData["Title"] = "Request Schedule Change";
+}
+
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Request Schedule Change</h4>
+        </div>
+
+        <div class="card-body">
+
+            <div class="alert alert-info">
+                Your current reservation will remain unchanged
+                until the administrator approves your request.
+            </div>
+
+            <h5>Current Schedule</h5>
+
+            <p>
+                <strong>Date:</strong>
+                @Model.ReservationDate.ToString("MMMM dd, yyyy")
+            </p>
+
+            <p>
+                <strong>Starting Time:</strong>
+                @DateTime.Today.AddHours(Model.StartHour).ToString("hh:mm tt")
+            </p>
+
+            <p>
+                <strong>Duration:</strong>
+                @Model.Hours hour(s)
+            </p>
+
+            <hr />
+
+            <form asp-action="RequestEdit" method="post">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" name="id" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label class="form-label">New Reservation Date</label>
+                    <input type="date"
+                           name="reservationDate"
+                           class="form-control"
+                           min="@DateTime.Today.ToString("yyyy-MM-dd")"
+                           value="@Model.ReservationDate.ToString("yyyy-MM-dd")"
+                           required />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">New Starting Hour</label>
+
+                    <select name="startHour" class="form-select" required>
+                        @for (int hour = 6; hour <= 21; hour++)
+                        {
+                            <option value="@hour"
+                                    selected="@(hour == Model.StartHour)">
+                                @DateTime.Today.AddHours(hour).ToString("hh:mm tt")
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Number of Hours</label>
+
+                    <select name="hours" class="form-select" required>
+                        @for (int h = 1; h <= 4; h++)
+                        {
+                            <option value="@h"
+                                    selected="@(h == Model.Hours)">
+                                @h hour(s)
+                            </option>
+                        }
+                    </select>
+                </div>
+
+                <div class="alert alert-warning">
+                    Your requested schedule is not confirmed until
+                    the administrator approves it.
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Submit Edit Request
+                </button>
+
+                <a asp-action="Index" class="btn btn-secondary">
+                    Cancel
+                </a>
+            </form>
+
+        </div>
+    </div>
+</div>

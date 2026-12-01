@@ -31,10 +31,36 @@ public class Reservation
     // User account ownership
     public string? UserId { get; set; }
 
-    // Payment information
+    // Original reservation payment
     [StringLength(30)]
     public string PaymentStatus { get; set; } = "Unpaid";
 
     [StringLength(100)]
     public string? PaymentReference { get; set; }
+
+    // Actual amount successfully paid
+    public decimal? AmountPaid { get; set; }
+
+    // Customer's requested schedule change
+    [DataType(DataType.Date)]
+    public DateTime? PendingReservationDate { get; set; }
+
+    [Range(6, 21)]
+    public int? PendingStartHour { get; set; }
+
+    [Range(1, 4)]
+    public int? PendingHours { get; set; }
+
+    // Additional payment or refund for an edit
+    public decimal? PendingPaymentAmount { get; set; }
+
+    public decimal? PendingRefundAmount { get; set; }
+
+    [StringLength(100)]
+    public string? PendingPaymentReference { get; set; }
+
+    // None, Pending, AwaitingPayment, AwaitingRefund,
+    // Approved, or Rejected
+    [StringLength(20)]
+    public string EditRequestStatus { get; set; } = "None";
 }

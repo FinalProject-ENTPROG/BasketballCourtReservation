@@ -1,318 +1,123 @@
 
 @model firstASP.Models.Reservation
-
-@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Mvc.Rendering
 
 @{
     ViewData["Title"] = "Reserve Basketball Court";
     bool isAdmin = User.IsInRole("Admin");
+    string minimumDate = DateTime.Today.ToString("yyyy-MM-dd");
+    var customers = ViewData["CustomerId"] as IEnumerable<SelectListItem>;
 }
 
 <div class="container py-4">
-    <div class="mb-4">
-        <h2 class="fw-bold">Reserve Basketball Court</h2>
-        <p class="text-muted mb-1">San Juan Gym, Taytay</p>
-        <p class="text-muted">Court Hours: 6:00 AM – 10:00 PM</p>
+    <h2 class="fw-bold">Reserve Basketball Court</h2>
+    <p class="text-muted">San Juan Gym, Taytay</p>
+    <p class="text-muted">Court Hours: 6:00 AM – 10:00 PM</p>
+
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            <h4>Reservation Details</h4>
+
+            @Html.ValidationSummary(false, "", new { @class = "text-danger" })
+
+            <form action="/Reservations/Create" method="post">
+                @Html.AntiForgeryToken()
+
+                @if (isAdmin)
+                {
+                    <div class="mb-3">
+                        <label class="form-label">Customer</label>
+                        <select name="CustomerId" class="form-select" required>
+                            <option value="">-- Select Customer --</option>
+                            @if (customers != null)
+                            {
+                                foreach (var customer in customers)
+                                {
+                                    <option value="@customer.Value">@customer.Text</option>
+                                }
+                            }
+                        </select>
+                        @Html.ValidationMessage("CustomerId", "", new { @class = "text-danger" })
+                    </div>
+                }
+
+                <div class="mb-3">
+                    <label class="form-label">Reservation Date</label>
+                    <input type="date"
+                           name="ReservationDate"
+                           class="form-control"
+                           min="@minimumDate"
+                           value="@(Model?.ReservationDate.ToString("yyyy-MM-dd") ?? minimumDate)"
+                           required />
+                    @Html.ValidationMessage("ReservationDate", "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Number of Hours</label>
+                    <select name="Hours" id="hoursSelect" class="form-select" required>
+                        <option value="1">1 Hour - ₱300</option>
+                        <option value="2" selected="@(Model?.Hours == 2)">2 Hours - ₱600</option>
+                        <option value="3" selected="@(Model?.Hours == 3)">3 Hours - ₱900</option>
+                        <option value="4" selected="@(Model?.Hours == 4)">4 Hours - ₱1,200</option>
+                    </select>
+                    @Html.ValidationMessage("Hours", "", new { @class = "text-danger" })
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Starting Time</label>
+                    <select name="StartHour" class="form-select" required>
+                        <option value="">-- Select Starting Time --</option>
+                        @for (int hour = 6; hour <= 21; hour++)
+                        {
+                            <option value="@hour" selected="@(Model?.StartHour == hour)">
+                                @(DateTime.Today.AddHours(hour).ToString("hh:mm tt"))
+                            </option>
+                        }
+                    </select>
+                    @Html.ValidationMessage("StartHour", "", new { @class = "text-danger" })
+                </div>
+
+                <div class="alert alert-info">
+                    <strong>Price:</strong> ₱300 per hour
+                    <br />
+                    <strong>Total:</strong>
+                    <span id="totalPrice">₱300</span>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Submit Reservation
+                </button>
+
+                <a href="/Reservations/Index" class="btn btn-secondary">
+                    Cancel
+                </a>
+            </form>
+        </div>
     </div>
 
-    <div class="row g-4">
-        <div class="col-lg-7">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body p-4">
-
-                    <h4 class="fw-bold mb-3">Reservation Details</h4>
-
-                    <div asp-validation-summary="ModelOnly"
-                         class="alert alert-danger"></div>
-
-                    <form asp-action="Create" method="post">
-
-                        @if (isAdmin)
-                        {
-                            <div class="mb-3">
-                                <label asp-for="CustomerId"
-                                       class="form-label fw-semibold">
-                                    Customer
-                                </label>
-
-                                <select asp-for="CustomerId"
-                                        class="form-select"
-                                        asp-items="ViewBag.CustomerId">
-                                    <option value="">-- Select Customer --</option>
-                                </select>
-
-                                <span asp-validation-for="CustomerId"
-                                      class="text-danger"></span>
-                            </div>
-                        }
-
-                        <div class="mb-3">
-                            <label asp-for="ReservationDate"
-                                   class="form-label fw-semibold">
-                                Reservation Date
-                            </label>
-
-                            <input asp-for="ReservationDate"
-                                   type="date"
-                                   min="@DateTime.Today.ToString("yyyy-MM-dd")"
-                                   class="form-control"
-                                   id="reservationDate"
-                                   required />
-
-                            <span asp-validation-for="ReservationDate"
-                                  class="text-danger"></span>
-                        </div>
-
-                        <div class="mb-3">
-                            <label asp-for="Hours"
-                                   class="form-label fw-semibold">
-                                Number of Hours
-                            </label>
-
-                            <select asp-for="Hours"
-                                    class="form-select"
-                                    id="hoursSelect"
-                                    required>
-                                <option value="1">1 Hour - ₱300</option>
-                                <option value="2">2 Hours - ₱600</option>
-                                <option value="3">3 Hours - ₱900</option>
-                                <option value="4">4 Hours - ₱1,200</option>
-                            </select>
-
-                            <span asp-validation-for="Hours"
-                                  class="text-danger"></span>
-                        </div>
-
-                        <div class="mb-3">
-                            <label asp-for="StartHour"
-                                   class="form-label fw-semibold">
-                                Available Starting Time
-                            </label>
-
-                            <select asp-for="StartHour"
-                                    class="form-select"
-                                    id="startHourSelect"
-                                    disabled
-                                    required>
-                                <option value="">
-                                    Select a reservation date first
-                                </option>
-                            </select>
-
-                            <span asp-validation-for="StartHour"
-                                  class="text-danger"></span>
-
-                            <div id="availabilityMessage"
-                                 class="form-text mt-2">
-                                Select a date to check the court schedule.
-                            </div>
-                        </div>
-
-                        <div class="alert alert-light border">
-                            <div class="d-flex justify-content-between">
-                                <span>Rental Fee</span>
-                                <strong>₱300 / hour</strong>
-                            </div>
-
-                            <hr />
-
-                            <div class="d-flex justify-content-between">
-                                <span>Total Amount</span>
-                                <strong id="totalAmount">₱300</strong>
-                            </div>
-                        </div>
-
-                        <button type="submit"
-                                class="btn btn-warning fw-bold"
-                                id="submitButton"
-                                disabled>
-                            Submit Reservation
-                        </button>
-
-                        <a asp-action="Index"
-                           class="btn btn-outline-secondary">
-                            Cancel
-                        </a>
-
-                    </form>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-lg-5">
-            <div class="card border-0 shadow-sm">
-                <div class="card-body p-4">
-                    <h5 class="fw-bold mb-3">Court Schedule Guide</h5>
-
-                    <div class="mb-3">
-                        <span class="badge bg-success">Available</span>
-                        <p class="text-muted small mt-1">
-                            You can select this starting time.
-                        </p>
-                    </div>
-
-                    <div class="mb-3">
-                        <span class="badge bg-danger">Reserved</span>
-                        <p class="text-muted small mt-1">
-                            This starting time is unavailable.
-                        </p>
-                    </div>
-
-                    <hr />
-
-                    <h6 class="fw-bold">Reservation Rules</h6>
-                    <ul class="text-muted small">
-                        <li>Operating hours: 6:00 AM – 10:00 PM.</li>
-                        <li>Minimum reservation: 1 hour.</li>
-                        <li>Maximum reservation: 4 hours.</li>
-                        <li>Rental fee: ₱300 per hour.</li>
-                        <li>Past dates cannot be reserved.</li>
-                        <li>Already reserved schedules cannot be selected.</li>
-                    </ul>
-                </div>
-            </div>
+    <div class="card shadow-sm mt-4">
+        <div class="card-body">
+            <h5>Reservation Information</h5>
+            <ul>
+                <li>Opening time: 6:00 AM</li>
+                <li>Closing time: 10:00 PM</li>
+                <li>Minimum booking: 1 hour</li>
+                <li>Maximum booking: 4 hours</li>
+                <li>Rate: ₱300 per hour</li>
+                <li>Already reserved times cannot be booked.</li>
+            </ul>
         </div>
     </div>
 </div>
 
 @section Scripts {
-    <partial name="_ValidationScriptsPartial" />
-
     <script>
-        const dateInput = document.getElementById("reservationDate");
         const hoursSelect = document.getElementById("hoursSelect");
-        const startHourSelect = document.getElementById("startHourSelect");
-        const availabilityMessage = document.getElementById("availabilityMessage");
-        const submitButton = document.getElementById("submitButton");
-        const totalAmount = document.getElementById("totalAmount");
-
-        const availabilityUrl =
-            '@Url.Action("GetAvailableStartHours", "Reservations")';
-
-        function formatTime(hour) {
-            const period = hour >= 12 ? "PM" : "AM";
-            const displayHour = hour % 12 || 12;
-
-            return displayHour + ":00 " + period;
-        }
-
-        function updateTotal() {
-            const hours = parseInt(hoursSelect.value) || 1;
-            totalAmount.textContent =
-                "₱" + (hours * 300).toLocaleString("en-PH");
-        }
-
-        async function loadAvailableHours() {
-            const date = dateInput.value;
-            const hours = parseInt(hoursSelect.value);
-
-            startHourSelect.innerHTML = "";
-            submitButton.disabled = true;
-
-            if (!date) {
-                startHourSelect.disabled = true;
-
-                startHourSelect.add(
-                    new Option("Select a reservation date first", "")
-                );
-
-                availabilityMessage.textContent =
-                    "Select a date to check the court schedule.";
-
-                return;
-            }
-
-            startHourSelect.disabled = true;
-
-            startHourSelect.add(
-                new Option("Checking available schedules...", "")
-            );
-
-            availabilityMessage.textContent =
-                "Loading court availability...";
-
-            try {
-                const response = await fetch(
-                    availabilityUrl +
-                    "?date=" + encodeURIComponent(date) +
-                    "&hours=" + hours
-                );
-
-                if (!response.ok) {
-                    throw new Error("Unable to retrieve schedules.");
-                }
-
-                const availableHours = await response.json();
-
-                startHourSelect.innerHTML = "";
-
-                startHourSelect.add(
-                    new Option("-- Select Starting Time --", "")
-                );
-
-                const lastStartHour = 22 - hours;
-
-                let availableCount = 0;
-
-                for (let hour = 6; hour <= lastStartHour; hour++) {
-                    const isAvailable = availableHours.includes(hour);
-
-                    const label = formatTime(hour);
-
-                    const option = new Option(
-                        isAvailable
-                            ? label + " - Available"
-                            : label + " - Reserved",
-                        hour
-                    );
-
-                    if (!isAvailable) {
-                        option.disabled = true;
-                    } else {
-                        availableCount++;
-                    }
-
-                    startHourSelect.add(option);
-                }
-
-                startHourSelect.disabled = false;
-
-                if (availableCount === 0) {
-                    availabilityMessage.textContent =
-                        "No available starting times for this date and duration.";
-                } else {
-                    availabilityMessage.textContent =
-                        availableCount + " available starting time(s). " +
-                        "Reserved times are disabled.";
-                }
-
-            } catch (error) {
-                startHourSelect.innerHTML = "";
-
-                startHourSelect.add(
-                    new Option("Unable to load schedules", "")
-                );
-
-                availabilityMessage.textContent =
-                    "Could not load availability. Please refresh and try again.";
-
-                startHourSelect.disabled = true;
-            }
-
-            submitButton.disabled = true;
-        }
-
-        dateInput.addEventListener("change", loadAvailableHours);
+        const totalPrice = document.getElementById("totalPrice");
 
         hoursSelect.addEventListener("change", function () {
-            updateTotal();
-            loadAvailableHours();
+            const hours = parseInt(this.value);
+            totalPrice.textContent = "₱" + (hours * 300).toLocaleString("en-PH");
         });
-
-        startHourSelect.addEventListener("change", function () {
-            submitButton.disabled = !startHourSelect.value;
-        });
-
-        updateTotal();
     </script>
 }

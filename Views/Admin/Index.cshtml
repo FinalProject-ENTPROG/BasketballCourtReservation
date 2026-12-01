@@ -15,7 +15,7 @@
     <div class="row g-4 mb-4">
 
         <div class="col-md-4">
-            <div class="card shadow-sm border-0">
+            <div class="card shadow-sm border-0 h-100">
                 <div class="card-body">
                     <h5 class="text-muted">Customer Management</h5>
                     <h3>Customers</h3>
@@ -30,7 +30,7 @@
         </div>
 
         <div class="col-md-4">
-            <div class="card shadow-sm border-0">
+            <div class="card shadow-sm border-0 h-100">
                 <div class="card-body">
                     <h5 class="text-muted">Reservation Management</h5>
                     <h3>Reservations</h3>
@@ -45,12 +45,16 @@
         </div>
 
         <div class="col-md-4">
-            <div class="card shadow-sm border-0">
+            <div class="card shadow-sm border-0 h-100">
                 <div class="card-body">
-                    <h5 class="text-muted">Account</h5>
-                    <h3>Admin Profile</h3>
-                    <p>You are logged in as an administrator.</p>
-                    <span class="badge bg-success">Administrator</span>
+                    <h5 class="text-muted">Schedule Change Requests</h5>
+                    <h3>Pending Requests</h3>
+                    <p>Review customer requests to change their reservation schedules.</p>
+                    <a asp-controller="Reservations"
+                       asp-action="PendingEditRequests"
+                       class="btn btn-warning">
+                        Review Edit Requests
+                    </a>
                 </div>
             </div>
         </div>
@@ -61,9 +65,10 @@
         <div class="card-body">
             <h4>Welcome, Administrator!</h4>
             <p>
-                Use this dashboard to manage customers and basketball
-                court reservations at San Juan Gym, Taytay.
+                Use this dashboard to manage customers, basketball court
+                reservations, and schedule-change requests at San Juan Gym, Taytay.
             </p>
+            <span class="badge bg-success">Administrator</span>
         </div>
     </div>
 

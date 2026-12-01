@@ -1,0 +1,163 @@
+
+@model IEnumerable<firstASP.Models.Reservation>
+
+@{
+    ViewData["Title"] = "Pending Edit Requests";
+}
+
+<h1>Pending Edit Requests</h1>
+
+<p>Review customer schedule changes and payment or refund adjustments.</p>
+
+@if (TempData["Message"] != null)
+{
+    <div class="alert alert-info">
+        @TempData["Message"]
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">
+        There are no pending edit or refund requests.
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead>
+                <tr>
+                    <th>Customer</th>
+                    <th>Current Schedule</th>
+                    <th>Requested Schedule</th>
+                    <th>Current Total</th>
+                    <th>New Total</th>
+                    <th>Adjustment</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    decimal oldTotal = item.PricePerHour * item.Hours;
+                    decimal newTotal = item.PricePerHour * (item.PendingHours ?? item.Hours);
+                    decimal difference = newTotal - oldTotal;
+
+                    <tr>
+                        <td>@item.Customer?.Name</td>
+
+                        <td>
+                            @item.ReservationDate.ToString("MMM dd, yyyy")
+                            <br />
+                            @DateTime.Today.AddHours(item.StartHour).ToString("hh:mm tt")
+                            <br />
+                            @item.Hours hour(s)
+                        </td>
+
+                        <td>
+                            @item.PendingReservationDate?.ToString("MMM dd, yyyy")
+                            <br />
+                            @if (item.PendingStartHour.HasValue)
+                            {
+                                @DateTime.Today.AddHours(item.PendingStartHour.Value).ToString("hh:mm tt")
+                            }
+                            <br />
+                            @item.PendingHours hour(s)
+                        </td>
+
+                        <td>₱@oldTotal.ToString("N2")</td>
+                        <td>₱@newTotal.ToString("N2")</td>
+
+                        <td>
+                            @if (item.EditRequestStatus == "AwaitingRefund")
+                            {
+                                <span class="text-success">
+                                    Refund: ₱@((item.PendingRefundAmount ?? 0).ToString("N2"))
+                                </span>
+                            }
+                            else if (item.PaymentStatus == "Paid")
+                            {
+                                if (difference > 0)
+                                {
+                                    <span class="text-danger">
+                                        Additional payment:
+                                        ₱@difference.ToString("N2")
+                                    </span>
+                                }
+                                else if (difference < 0)
+                                {
+                                    <span class="text-success">
+                                        Refund:
+                                        ₱@Math.Abs(difference).ToString("N2")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span>No adjustment</span>
+                                }
+                            }
+                            else
+                            {
+                                <span>New full payment required</span>
+                            }
+                        </td>
+
+                        <td>
+                            @if (item.EditRequestStatus == "Pending")
+                            {
+                                <form asp-action="ApproveEdit"
+                                      asp-route-id="@item.Id"
+                                      method="post"
+                                      class="mb-2">
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit"
+                                            class="btn btn-success btn-sm">
+                                        Approve
+                                    </button>
+                                </form>
+
+                                <form asp-action="RejectEdit"
+                                      asp-route-id="@item.Id"
+                                      method="post">
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit"
+                                            class="btn btn-danger btn-sm">
+                                        Reject
+                                    </button>
+                                </form>
+                            }
+                            else if (item.EditRequestStatus == "AwaitingRefund")
+                            {
+                                <p class="text-danger">
+                                    Process the refund through Maya first.
+                                </p>
+
+                                <form asp-action="CompleteManualRefund"
+                                      asp-route-id="@item.Id"
+                                      method="post"
+                                      onsubmit="return confirm('Have you actually processed and verified this refund through Maya?');">
+                                    @Html.AntiForgeryToken()
+
+                                    <button type="submit"
+                                            class="btn btn-success btn-sm">
+                                        Mark Refund Completed
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+<a asp-controller="Reservations"
+   asp-action="Index"
+   class="btn btn-secondary">
+    Back to Reservations
+</a>

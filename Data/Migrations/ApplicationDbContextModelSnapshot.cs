@@ -242,8 +242,16 @@ namespace firstASP.Data.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
+                    b.Property<decimal?>("AmountPaid")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("CustomerId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("EditRequestStatus")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
 
                     b.Property<int>("Hours")
                         .HasColumnType("INTEGER");
@@ -256,6 +264,25 @@ namespace firstASP.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(30)
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("PendingHours")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal?>("PendingPaymentAmount")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PendingPaymentReference")
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("PendingRefundAmount")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("PendingReservationDate")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("PendingStartHour")
+                        .HasColumnType("INTEGER");
 
                     b.Property<decimal>("PricePerHour")
                         .HasColumnType("TEXT");
