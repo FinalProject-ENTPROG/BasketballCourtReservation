@@ -53,6 +53,13 @@ namespace firstASP.Services
                 string failureUrl,
                 string cancelUrl)
         {
+            // TEMPORARY DIAGNOSTIC LOGS
+            Console.WriteLine("===== MAYA RETURN URL CHECK =====");
+            Console.WriteLine("SUCCESS: " + successUrl);
+            Console.WriteLine("FAILURE: " + failureUrl);
+            Console.WriteLine("CANCEL: " + cancelUrl);
+            Console.WriteLine("=================================");
+
             using var request = new HttpRequestMessage(
                 HttpMethod.Post,
                 $"{MayaBaseUrl}/checkout/v1/checkouts");
