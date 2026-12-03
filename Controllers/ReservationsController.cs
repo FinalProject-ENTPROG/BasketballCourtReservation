@@ -18,7 +18,7 @@ namespace firstASP.Controllers
         private const decimal HourlyRate = 300;
 
         private const string PublicBaseUrl =
-            "https://shiny-guacamole-g47pqwpvrv66h9jxr-5292.app.github.dev";
+    "https://basketballcourtreservation.onrender.com";
 
         public ReservationsController(
             ApplicationDbContext context,
